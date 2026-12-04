@@ -68,8 +68,11 @@ for (const framework of ["vinext", "tanstack-start"]) {
       assert.equal(pkg.overrides.undici, "7.30.1");
       assert.equal(pkg.overrides.seroval, "1.8.0");
       assert.equal(pkg.overrides["solid-js"]["seroval-plugins"], "1.8.0");
-      assert.equal(pkg.overrides.eslint.minimatch, "11.0.5");
-      assert.equal(pkg.overrides["@eslint/config-array"].minimatch, "11.0.5");
+      assert.equal(pkg.overrides.eslint.minimatch, "11.0.10");
+      assert.equal(pkg.overrides["@eslint/config-array"].minimatch, "11.0.10");
+      assert.equal(pkg.overrides.eslint["cross-spawn"], "7.1.2");
+      assert.equal(pkg.overrides["@cloudflare/vite-plugin"].ws, "8.23.1");
+      assert.equal(pkg.overrides.miniflare.ws, "8.23.1");
       assert.equal(pkg.overrides.satori?.fflate, framework === "vinext" ? "0.7.5" : undefined);
       assert.equal(
         pkg.overrides["@shuding/opentype.js"]?.fflate,

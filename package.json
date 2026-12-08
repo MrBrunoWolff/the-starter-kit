@@ -50,7 +50,7 @@
     "check:security": "node scripts/quality.mjs security"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "lighthouse": "^13.6.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0"

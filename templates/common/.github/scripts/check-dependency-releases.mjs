@@ -7,6 +7,9 @@ export const MINIMUM_RELEASE_AGE_SECONDS = 259200;
 export const PRERELEASE_EXCEPTIONS = new Set(["cf", "@cloudflare/vite-plugin"]);
 // Exact transitive pins of the tested Lighthouse and Cloudflare toolchains.
 export const PINNED_TRANSITIVE_PRERELEASES = new Set([
+  "@cloudflare/build-output-utils@1.0.0-rc.9",
+  "@cloudflare/config@1.0.0-rc.8",
+  "miniflare@5.20261203.0-beta",
   "@cloudflare/build-output-utils@1.0.0-rc.6",
   "@cloudflare/build-output-utils@1.0.0-rc.8",
   "@cloudflare/config@1.0.0-rc.5",

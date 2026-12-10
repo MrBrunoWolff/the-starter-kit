@@ -52,8 +52,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.2",
     "lighthouse": "^13.7.0",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0"
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0"
   },
   "overrides": {
     "ajv": {

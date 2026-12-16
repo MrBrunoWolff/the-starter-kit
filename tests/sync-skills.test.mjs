@@ -38,3 +38,27 @@ test("default sync repairs mirrors and provenance while preserving root-only ski
   writeFileSync(join(root, ".claude/skills/example/SKILL.md"), "Stale mirror");
   assert.deepEqual(syncSkillDefaults(root), [".claude/skills/example"]);
 });
+
+test("sync detects and repairs missing or stale security-audit fixtures", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "starter-audit-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const template = join(root, "templates/common/.agents");
+  const skill = join(template, "skills/security-audit");
+  const example = "examples/sparse-checkout";
+  mkdirSync(skill, { recursive: true });
+  mkdirSync(join(template, example), { recursive: true });
+  writeFileSync(join(skill, "SKILL.md"), "Audit");
+  writeFileSync(join(template, "../skills-lock.json"), '{"skills":{"security-audit":{}}}');
+  writeFileSync(join(template, example, "create-fixture.sh"), "fixture");
+  writeFileSync(join(template, example, "LICENSE"), "license");
+  syncSkillDefaults(root, { check: false });
+  const script = join(".agents", example, "create-fixture.sh");
+  const license = join(".claude", example, "LICENSE");
+  rmSync(join(root, script));
+  writeFileSync(join(root, license), "stale");
+  assert.deepEqual(syncSkillDefaults(root), [script, license]);
+  syncSkillDefaults(root, { check: false });
+  assert.deepEqual(syncSkillDefaults(root), []);
+  assert.equal(readFileSync(join(root, script), "utf8"), "fixture");
+  assert.equal(readFileSync(join(root, license), "utf8"), "license");
+});

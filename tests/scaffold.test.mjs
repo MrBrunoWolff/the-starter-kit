@@ -270,3 +270,61 @@ test("reject unsafe template paths and incompatible flags", async () => {
     assert.equal(result.status, 1);
   }
 });
+
+test("agents can discover and generate all six starters without a prompt", async () => {
+  const result = spawnSync(process.execPath, [cli.pathname, "--list-templates"], {
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const { templates, engines } = JSON.parse(result.stdout);
+  const kit = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  assert.deepEqual(engines, kit.engines);
+  assert.equal(new Set(templates.map((t) => t.args.join(" "))).size, 6);
+  for (const recipe of templates) {
+    const directory = await fixture();
+    const run = spawnSync(
+      process.execPath,
+      [
+        cli.pathname,
+        directory,
+        "--yes",
+        "--package-manager",
+        "npm",
+        "--offline",
+        "--no-install",
+        ...recipe.args,
+      ],
+      { encoding: "utf8" },
+    );
+    assert.equal(run.status, 0, run.stderr);
+    const pkg = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
+    assert.deepEqual(pkg.engines, engines);
+    if (recipe.mode === "game") {
+      const server = JSON.parse(
+        await readFile(join(directory, "spacetimedb/package.json"), "utf8"),
+      );
+      assert.deepEqual(server.engines, engines);
+    }
+    for (const file of recipe.edit) await readFile(join(directory, file));
+    for (const script of recipe.verify) assert.ok(pkg.scripts[script]);
+    const guidance = await readFile(join(directory, "AGENTS.md"), "utf8");
+    assert.ok(guidance.includes(recipe.stack.at(-1)));
+    assert.ok(guidance.includes(recipe.hosting));
+  }
+});
+
+test("stable Cloudflare tags work without beta and preserve Wrangler's v1 plugin", async () => {
+  const registry = async () => ({
+    ok: true,
+    json: async () => ({
+      "dist-tags": { latest: "2.2.0", "latest-1": "1.72.3" },
+      versions: { "1.72.3": {}, "2.2.0": {}, "2.2.0-rc.1": {} },
+      time: { "1.72.3": "2025-02-02", "2.2.0": "2025-02-01", "2.2.0-rc.1": "2025-02-03" },
+    }),
+  });
+  const vinext = await resolveDependencies("vinext", false, registry);
+  const tanstack = await resolveDependencies("tanstack-start", false, registry);
+  assert.equal(vinext.devDependencies["@cloudflare/vite-plugin"], "2.2.0");
+  assert.equal(vinext.devDependencies.cf, "2.2.0");
+  assert.equal(tanstack.devDependencies["@cloudflare/vite-plugin"], "1.72.3");
+});

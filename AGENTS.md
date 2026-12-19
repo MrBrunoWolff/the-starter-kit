@@ -1,3 +1,7 @@
+# Starting a project with this kit
+
+When someone shares this repo to build an app or game, follow [the quickstart for agents](docs/start.md). Work in the generated directory. The maintenance instructions below apply to changes to the generator itself.
+
 # Maintaining the starter kit
 
 Read README.md and package.json. This is a Node ESM npm CLI; generated apps may use Bun or npm. Preserve both package-manager paths and both frameworks.

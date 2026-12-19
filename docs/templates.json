@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "engines": { "node": "^24.22.0 || ^26.12.0" },
+  "usage": "Append one recipe\u2019s args to npx --yes the-starter-kit@latest my-project --yes --package-manager npm. Run verify scripts inside the generated project with npm run.",
+  "templates": [
+    {
+      "mode": "web",
+      "stack": ["React", "TypeScript", "Tailwind CSS", "Vite", "vinext"],
+      "hosting": "Cloudflare Workers",
+      "args": ["--framework", "vinext", "--navigation"],
+      "edit": ["src/components/sample-pages.tsx", "src/styles/globals.css", "src/app/page.tsx"],
+      "verify": ["check", "deploy:check"]
+    },
+    {
+      "mode": "web",
+      "stack": ["React", "TypeScript", "Tailwind CSS", "Vite", "vinext"],
+      "hosting": "Cloudflare Workers",
+      "args": ["--framework", "vinext", "--no-navigation"],
+      "edit": ["src/components/sample-pages.tsx", "src/styles/globals.css", "src/app/page.tsx"],
+      "verify": ["check", "deploy:check"]
+    },
+    {
+      "mode": "web",
+      "stack": ["React", "TypeScript", "Tailwind CSS", "Vite", "tanstack-start"],
+      "hosting": "Cloudflare Workers",
+      "args": ["--framework", "tanstack-start", "--navigation"],
+      "edit": ["src/components/sample-pages.tsx", "src/styles/globals.css", "src/routes/index.tsx"],
+      "verify": ["check", "deploy:check"]
+    },
+    {
+      "mode": "web",
+      "stack": ["React", "TypeScript", "Tailwind CSS", "Vite", "tanstack-start"],
+      "hosting": "Cloudflare Workers",
+      "args": ["--framework", "tanstack-start", "--no-navigation"],
+      "edit": ["src/components/sample-pages.tsx", "src/styles/globals.css", "src/routes/index.tsx"],
+      "verify": ["check", "deploy:check"]
+    },
+    {
+      "mode": "game",
+      "stack": ["TypeScript", "Vite", "Canvas 2D"],
+      "hosting": "Cloudflare Workers Static Assets",
+      "args": ["--template", "game-2d"],
+      "edit": ["src/game.ts", "src/render.ts", "src/main.ts"],
+      "verify": ["check", "deploy:check"]
+    },
+    {
+      "mode": "game",
+      "stack": ["TypeScript", "Vite", "Three.js (WebGL 2)"],
+      "hosting": "Cloudflare Workers Static Assets",
+      "args": ["--template", "game-3d"],
+      "edit": ["src/game.ts", "src/render.ts", "src/main.ts"],
+      "verify": ["check", "deploy:check"]
+    }
+  ]
+}

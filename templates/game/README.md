@@ -1,6 +1,8 @@
 # Glow Run
 
-Use Node 22.19+ and npm or Bun. Run `npm install` if you skipped installation, then `npm run dev`. Bun users can substitute `bun` for `npm` throughout. Solo play needs no accounts or database.
+<!-- game-stack -->
+
+Use npm or Bun. Run `npm install` if you skipped installation, then `npm run dev`. Bun users can substitute `bun` for `npm` throughout. Solo play needs no accounts or database.
 
 Move the blue runner with WASD, arrows or by holding a finger on the arena. Reach each gold target in order. The timer starts on movement. Restart clears the clock. The timer measures simulation time and pauses when the page is hidden.
 

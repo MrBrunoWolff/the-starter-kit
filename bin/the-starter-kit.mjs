@@ -1,12 +1,19 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { spawnSync } from "node:child_process";
+import kit from "../package.json" with { type: "json" };
 import { scaffold } from "../lib/scaffold.mjs";
 
 const help = `the-starter-kit [directory] [options]
 
+  Node.js ${kit.engines.node}
+  Web apps (default): React + TypeScript + Tailwind on Cloudflare Workers
+  Games: TypeScript + Canvas 2D or Three.js on Workers Static Assets
+
+  --list-templates                  Print JSON recipes and exit without writing
   --template game-2d|game-3d        Create a standalone Vite game
   --framework vinext|tanstack-start
   --navigation / --no-navigation    Include Home, Labs, About + animated navigation
@@ -21,9 +28,18 @@ Skills are included by default. Existing non-empty folders are never overwritten
 `;
 
 try {
+  const [major, minor] = process.versions.node.split(".").map(Number);
+  if (!((major === 24 && minor >= 22) || (major === 26 && minor >= 12))) {
+    throw new Error(
+      "Detected Node.js " +
+        process.versions.node +
+        ". Use Node.js 24.22+ on 24.x or 26.12+ on 26.x.",
+    );
+  }
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
+      "list-templates": { type: "boolean" },
       template: { type: "string" },
       framework: { type: "string" },
       navigation: { type: "boolean" },
@@ -38,6 +54,8 @@ try {
   });
   if (values.help) {
     stdout.write(help);
+  } else if (values["list-templates"]) {
+    stdout.write(readFileSync(new URL("../docs/templates.json", import.meta.url)));
   } else {
     if (positionals.length > 1) throw new Error("Pass only one destination directory.");
     if (values.navigation && values["no-navigation"])

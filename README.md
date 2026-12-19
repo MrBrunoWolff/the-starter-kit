@@ -1,6 +1,6 @@
 # the-starter-kit
 
-**Start a web app, collect your first star, or race the clock.** One CLI creates six working projects across two modes. Every project uses TypeScript and Vite, runs locally, and comes ready for Cloudflare.
+**Start a web app, collect your first star, or race the clock.** One CLI creates eight working projects across two modes. Every project uses TypeScript and Vite, runs locally, and comes ready for Cloudflare.
 
 [![npm](https://img.shields.io/npm/v/the-starter-kit?style=flat-square)](https://www.npmjs.com/package/the-starter-kit)
 [![CI](https://github.com/MrBrunoWolff/the-starter-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/MrBrunoWolff/the-starter-kit/actions/workflows/ci.yml)
@@ -8,20 +8,20 @@
 
 [Web apps](#web-app-mode) · [Games](#game-mode) · [Shared stack](#shared-stack) · [Why Cloudflare](#why-cloudflare) · [Project structure](#project-structure) · [Agents](#build-with-an-agent) · [CLI](#cli-reference)
 
-| Pick a mode           | What you get                                                                                               | Where it runs         |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------- |
-| **Web app** · default | React 19, Tailwind CSS 4 and **vinext** or **TanStack Start**. Choose a single page or three linked pages. | Cloudflare Workers    |
-| **Game** · 2D         | **Canvas 2D**, a star hunt and a stopwatch. No React or Three.js dependency.                               | Workers Static Assets |
-| **Game** · 3D         | **Three.js** on WebGL 2, a checkpoint course and a stopwatch.                                              | Workers Static Assets |
+| Pick a mode           | What you get                                                                                               | Where it runs                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| **Web app** · default | React 19, Tailwind CSS 4 and **vinext** or **TanStack Start**. Choose a single page or three linked pages. | Cloudflare Workers · server code + assets |
+| **Game** · 2D         | **Canvas 2D**. Start blank or play a timed star hunt.                                                      | Cloudflare Workers · assets only          |
+| **Game** · 3D         | **Three.js** on WebGL 2. Start blank or race through checkpoints.                                          | Cloudflare Workers · assets only          |
 
-Use **Node.js 26.12+ on 26.x** or **24.22+ on 24.x**, with npm or Bun. Both LTS lines work across all six projects. No cloud account, database or microphone is needed to try any starter locally.
+Use **Node.js 26.12+ on 26.x** or **24.22+ on 24.x**, with npm or Bun. Both LTS lines work across all eight projects. No cloud account, database or microphone is needed to try any starter locally.
 
 ## Shared stack
 
 - **TypeScript** for application code, game rules and typed interfaces.
 - **Vite** for the development server, hot updates and production builds.
 - **Node.js** on either supported LTS line (24.22+ or 26.12+). Choose **npm** or **Bun** for the generated project.
-- **Cloudflare Workers** for deployment. Web apps run server code. Games use Workers Static Assets.
+- **[Cloudflare Workers](https://developers.cloudflare.com/workers/)** for deployment. Web apps include server code. Games start with [Static Assets](https://developers.cloudflare.com/workers/static-assets/) only.
 - **Project-local agent guidance** for Codex and Claude, including web performance and Cloudflare skills.
 - **The same three commands** in every starter — `dev` to run, `check` to validate and `deploy:check` to rehearse a deployment.
 
@@ -35,7 +35,7 @@ Paste the repository link and your idea into a coding agent with terminal access
 
 > Use https://github.com/MrBrunoWolff/the-starter-kit to make a 3D night race through glowing gates. Give me a countdown, a best time and touch controls. Play through a lap and tell me how to run it.
 
-**For agents** — [Start here](docs/start.md) for template selection, unattended commands and verification. The [JSON catalog](docs/templates.json) lists the six recipes, their stacks, entry files and checks. The CLI can print it without creating files.
+**For agents** — [Start here](docs/start.md) for template selection, unattended commands and verification. The [JSON catalog](docs/templates.json) lists the eight recipes, their stacks, entry files and checks. The CLI can print it without creating files.
 
 ```sh
 npx --yes the-starter-kit@latest --list-templates
@@ -75,9 +75,26 @@ npx --yes the-starter-kit@latest gig-guide --yes --framework tanstack-start --na
 
 ## Game mode
 
-**Stack** · TypeScript / Vite / Canvas 2D or Three.js / Workers Static Assets / optional SpacetimeDB and WebRTC
+**Stack** · TypeScript / Vite / Canvas 2D or Three.js / Cloudflare Workers (static assets) / optional SpacetimeDB and WebRTC
 
-Start with one of two playable versions of **Glow Run**. Use WASD, arrows, or hold and drag on the arena. The clock starts on your first move. Hit the gold targets in order, then restart to beat your time.
+Choose a **blank canvas or empty 3D scene** for your own game, or start with one of two playable versions of **Glow Run**. Use WASD, arrows, or hold and drag on the arena. The clock starts on your first move. Hit the gold targets in order, then restart to beat your time.
+
+### Blank or playable?
+
+Add `--blank` when you already have a game in mind. Start with an empty, resizable surface, a fixed-step simulation loop, tests and a place to draw. The optional SpacetimeDB module, WebRTC voice, skills and Cloudflare deployment scripts stay available. There are no characters, movement controls, checkpoints or scoring rules to remove.
+
+```sh
+npx --yes the-starter-kit@latest puzzle --yes --template game-2d --blank --package-manager npm
+npx --yes the-starter-kit@latest flight --yes --template game-3d --blank --package-manager npm
+```
+
+Open `src/game.ts` to define state and `update`, then `src/render.ts` for your first shape or mesh. Blank 3D gives you an empty Three.js scene and a replaceable perspective camera. Multiplayer shares two coordinates by default. See the generated README for mapping a larger world or adding altitude.
+
+### What about 2.5D?
+
+Choose the renderer by what the screen needs to show. For a flat puzzle or sprite game, Canvas 2D is enough. For a top-down game with lit 3D buildings and flat characters, start with `--template game-3d --blank`. Keep movement on a plane, use a tilted orthographic camera and draw sprites over the terrain. The [2.5D camera recipe](templates/game-3d-blank/CAMERA.md) shows exactly what to replace.
+
+### Playable demos
 
 | Canvas 2D · Star hunt                                                                                                                        | Three.js · Checkpoint race                                                                                                                                 |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -96,25 +113,27 @@ cd night-race
 npm run dev
 ```
 
-Both games separate the simulation from drawing. Change speed or collision distance in `src/game.ts`, move the targets in `src/render.ts`, then test the rule in `test/game.test.mjs`. Input and the fixed 60 Hz simulation loop live in `src/main.ts`. The 3D version needs WebGL 2.
+Both demos separate the simulation from drawing. Change speed or collision distance in `src/game.ts`, move the targets in `src/render.ts`, then test the rule in `test/game.test.mjs`. Input and the fixed 60 Hz simulation loop live in `src/main.ts`. The 3D version needs WebGL 2.
 
 ## Why Cloudflare
+
+**Both modes deploy to Cloudflare Workers.** Static Assets is a feature of Workers. When a game requests a bundled texture, Cloudflare can serve that file directly. If you add a leaderboard API later, [route its requests to a Worker script](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/) in the same deployment.
 
 A dashboard needs a place to run request handlers. A browser game usually needs a fast way to deliver HTML, JavaScript and assets. Workers covers both with the same account and a common deployment workflow. That lets you move between a React app and a game without learning a second hosting setup.
 
 The kit includes the runtime configuration and a dry run so you can inspect what would ship before publishing. Generation creates files locally. It never provisions resources or deploys. The trade-off is that Worker bindings and server entry points are platform-specific. Moving a full-stack app elsewhere means adapting those pieces. A static game is portable as a folder.
 
-| Project        | Configuration          | What ships                                                                         |
-| -------------- | ---------------------- | ---------------------------------------------------------------------------------- |
-| vinext         | `cloudflare.config.ts` | Worker and assets via Cloudflare Build Output                                      |
-| TanStack Start | `wrangler.jsonc`       | Worker and assets via the Cloudflare Vite plugin                                   |
-| Either game    | `wrangler.jsonc`       | Static `dist/` files via Wrangler. You can also serve them on another static host. |
+| Project        | Configuration          | What ships                                                                                                                                                                                     |
+| -------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| vinext         | `cloudflare.config.ts` | [vinext on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) via Cloudflare Build Output                                                                   |
+| TanStack Start | `wrangler.jsonc`       | [TanStack Start on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/) via the [Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) |
+| Either game    | `wrangler.jsonc`       | Static `dist/` files via [Wrangler](https://developers.cloudflare.com/workers/wrangler/configuration/). You can also serve them on another static host.                                        |
 
 ### What runs outside Cloudflare
 
-**Games start solo.** The optional [multiplayer walkthrough](templates/game/README.md#optional-multiplayer) sets up a separate SpacetimeDB server, generated TypeScript bindings and one room for up to eight players. Open two tabs to see the other runner. Scores stay local.
+**Games start solo.** The optional [multiplayer walkthrough](templates/game/MULTIPLAYER.md) sets up a separate SpacetimeDB server, generated TypeScript bindings and one room for up to eight players. Open two tabs to see the other runner. Scores stay local.
 
-**Voice is opt-in.** WebRTC carries audio between participants. SpacetimeDB handles signaling. Distance changes playback volume, so anyone connected to voice can still receive the audio. Test on localhost or HTTPS. Some networks require a TURN relay. Hosting the game alone does not run the database or a relay.
+**Voice is opt-in.** WebRTC carries audio between participants. SpacetimeDB handles signaling. Distance changes playback volume, so anyone connected to voice can still receive the audio. Test on localhost or HTTPS. Some networks require a TURN relay. [Cloudflare Realtime TURN](https://developers.cloudflare.com/realtime/turn/) is one option. Hosting the game alone does not run the database or a relay.
 
 ## Project structure
 
@@ -138,11 +157,11 @@ my-app/
 
 ```text
 my-game/
-├── index.html              Canvas, timer and controls
+├── index.html              Canvas and optional controls
 ├── src/
-│   ├── main.ts             Input, pause, restart and simulation clock
-│   ├── game.ts             Movement, bounds, pickups and timing
-│   ├── render.ts           Canvas 2D or Three.js scene and route
+│   ├── main.ts             Lifecycle and simulation clock
+│   ├── game.ts             State and simulation rules
+│   ├── render.ts           Canvas 2D or Three.js scene
 │   ├── room.ts             Optional presence and WebRTC audio
 │   └── bindings/           Generated SpacetimeDB client
 ├── spacetimedb/src/        Optional server module with its own dependencies
@@ -153,7 +172,7 @@ my-game/
 
 ### Inside the generator
 
-Contributing to the kit itself? `bin/` handles flags and prompts. `lib/` resolves dependencies and assembles the project. Web apps use `templates/common` plus optional `templates/navigation`. Games use `templates/game` plus exactly one renderer from `templates/game-2d` or `templates/game-3d`.
+Contributing to the kit itself? `bin/` handles flags and prompts. `lib/` resolves dependencies and assembles the project. Web apps use `templates/common` plus optional `templates/navigation`. Games combine `templates/game` with a demo or blank layer and the corresponding 2D or 3D renderer.
 
 ## Check your project
 
@@ -166,7 +185,7 @@ Run these inside the generated folder. Bun users can substitute `bun run` for `n
 | `npm run deploy:check` | Build and dry-run the Worker                                         | Build and dry-run the static assets        |
 | `npm run deploy`       | Publish to Cloudflare                                                | Publish the game frontend to Cloudflare    |
 
-Before deploying, verify the target name, bindings and credentials. Keep secrets out of client code. Web apps include a sample `/privacy/` page in `public/privacy/index.html`. Replace the operator, contact, providers, retention and data flows for your app. Games with voice need their own disclosures and moderation plan.
+Before deploying, verify the target name, [bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/) and credentials. Keep [secrets](https://developers.cloudflare.com/workers/configuration/secrets/) out of client code. Web apps include a sample `/privacy/` page in `public/privacy/index.html`. Replace the operator, contact, providers, retention and data flows for your app. Games with voice need their own disclosures and moderation plan.
 
 ## CLI reference
 
@@ -179,6 +198,7 @@ the-starter-kit [directory] [options]
 | `--framework vinext\|tanstack-start` | Web mode. Select the router and runtime integration.                                                 |
 | `--navigation` / `--no-navigation`   | Web mode. Choose three linked pages or one page.                                                     |
 | `--template game-2d\|game-3d`        | Game mode. Omit framework and navigation flags.                                                      |
+| `--blank`                            | Game mode only. Start without the playable demo.                                                     |
 | `--package-manager npm\|bun`         | Prefer Bun when available unless specified.                                                          |
 | `--yes` / `-y`                       | Accept missing defaults without prompts. The first `--yes` after `npx` approves downloading the CLI. |
 | `--no-install`                       | Generate files only. Install dependencies inside the project later.                                  |
@@ -191,6 +211,6 @@ Choose a new or empty folder with a lowercase name of 1–63 letters, digits or 
 
 ## Working on the generator
 
-Clone the repository and run `bun install --frozen-lockfile`. Try a local change with `node bin/the-starter-kit.mjs my-game --template game-2d --yes`. Run `npm run check` for fast checks and `npm run check:ci` before each commit or push. Full CI builds and audits all six setups, exercises the web apps in Chromium and checks the npm package.
+Clone the repository and run `bun install --frozen-lockfile`. Try a local change with `node bin/the-starter-kit.mjs my-game --template game-2d --yes`. Run `npm run check` for fast checks and `npm run check:ci` before each commit or push. Full CI builds and audits all eight setups, exercises the web apps in Chromium and checks the npm package.
 
 [Maintenance and releases](docs/maintenance.md) · [Skill ownership](docs/skills.md) · [Validation notes](docs/validation.md) · [MIT license](LICENSE)

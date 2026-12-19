@@ -258,6 +258,7 @@ for (const template of ["game-2d", "game-3d"]) {
 test("reject unsafe template paths and incompatible flags", async () => {
   for (const args of [
     ["--template", "../common"],
+    ["--blank", "--yes"],
     ["--template", "game-2d", "--navigation"],
   ]) {
     const result = spawnSync(process.execPath, [
@@ -271,7 +272,7 @@ test("reject unsafe template paths and incompatible flags", async () => {
   }
 });
 
-test("agents can discover and generate all six starters without a prompt", async () => {
+test("agents can discover and generate all eight starters without a prompt", async () => {
   const result = spawnSync(process.execPath, [cli.pathname, "--list-templates"], {
     encoding: "utf8",
   });
@@ -279,7 +280,7 @@ test("agents can discover and generate all six starters without a prompt", async
   const { templates, engines } = JSON.parse(result.stdout);
   const kit = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.deepEqual(engines, kit.engines);
-  assert.equal(new Set(templates.map((t) => t.args.join(" "))).size, 6);
+  assert.equal(new Set(templates.map((t) => t.args.join(" "))).size, 8);
   for (const recipe of templates) {
     const directory = await fixture();
     const run = spawnSync(
@@ -304,12 +305,42 @@ test("agents can discover and generate all six starters without a prompt", async
         await readFile(join(directory, "spacetimedb/package.json"), "utf8"),
       );
       assert.deepEqual(server.engines, engines);
+      for (const f of [
+        "src/room.ts",
+        "src/bindings/index.ts",
+        ".env.example",
+        "MULTIPLAYER.md",
+        ".agents/skills/web-game/SKILL.md",
+      ])
+        await readFile(join(directory, f));
+      const html = await readFile(join(directory, "index.html"), "utf8");
+      assert.equal(html.includes("Glow Run"), recipe.example);
+      if (!recipe.example) {
+        assert.doesNotMatch(html, /reset|pause|stats/);
+        assert.doesNotMatch(
+          await readFile(join(directory, "src/render.ts"), "utf8"),
+          /route|checkpoint|runner/i,
+        );
+        const tests = spawnSync(process.execPath, ["--test", "test/game.test.mjs"], {
+          cwd: directory,
+          encoding: "utf8",
+        });
+        assert.equal(tests.status, 0, tests.stdout + tests.stderr);
+      }
     }
     for (const file of recipe.edit) await readFile(join(directory, file));
     for (const script of recipe.verify) assert.ok(pkg.scripts[script]);
     const guidance = await readFile(join(directory, "AGENTS.md"), "utf8");
     assert.ok(guidance.includes(recipe.stack.at(-1)));
     assert.ok(guidance.includes(recipe.hosting));
+    const readme = await readFile(join(directory, "README.md"), "utf8");
+    const hostingGuide =
+      recipe.mode === "game" ? await readFile(join(directory, "MULTIPLAYER.md"), "utf8") : readme;
+    assert.ok(hostingGuide.includes("https://developers.cloudflare.com/workers/"));
+    if (recipe.args.includes("game-3d") && !recipe.example) {
+      assert.ok(readme.includes("(CAMERA.md)"));
+      await readFile(join(directory, "CAMERA.md"));
+    }
   }
 });
 

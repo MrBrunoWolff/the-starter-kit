@@ -15,6 +15,7 @@ const help = `the-starter-kit [directory] [options]
 
   --list-templates                  Print JSON recipes and exit without writing
   --template game-2d|game-3d        Create a standalone Vite game
+  --blank                           Skip the game demo, keep networking and voice
   --framework vinext|tanstack-start
   --navigation / --no-navigation    Include Home, Labs, About + animated navigation
   --package-manager bun|npm         Defaults to Bun when installed
@@ -40,6 +41,7 @@ try {
     allowPositionals: true,
     options: {
       "list-templates": { type: "boolean" },
+      blank: { type: "boolean" },
       template: { type: "string" },
       framework: { type: "string" },
       navigation: { type: "boolean" },
@@ -61,6 +63,7 @@ try {
     if (values.navigation && values["no-navigation"])
       throw new Error("Choose one navigation flag.");
     const game = values.template !== undefined;
+    if (values.blank && !game) throw new Error("--blank requires --template game-2d or game-3d.");
     if (game && (values.framework !== undefined || values.navigation || values["no-navigation"]))
       throw new Error("Game templates cannot use framework or navigation flags.");
     let directory = positionals[0];
@@ -119,6 +122,7 @@ try {
     const result = await scaffold({
       directory,
       template: values.template,
+      blank: values.blank,
       framework,
       navigation,
       packageManager,
@@ -128,7 +132,7 @@ try {
         values["release-age"] === undefined ? 259200 : Number(values["release-age"]),
     });
     stdout.write(
-      `\nCreated ${result.name} (${values.template ?? framework}) in ${result.directory}\n\n  cd ${JSON.stringify(directory)}\n  ${packageManager} ${result.installed ? "run dev" : "install"}\n\nQuality: ${packageManager} run check\n${game ? "" : "Health: " + packageManager + " run doctor\n"}Deploy: ${packageManager} run deploy\n`,
+      `\nCreated ${result.name} (${values.template ?? framework}${values.blank ? " blank" : ""}) in ${result.directory}\n\n  cd ${JSON.stringify(directory)}\n  ${packageManager} ${result.installed ? "run dev" : "install"}\n\nQuality: ${packageManager} run check\n${game ? "" : "Health: " + packageManager + " run doctor\n"}Deploy: ${packageManager} run deploy\n`,
     );
   }
 } catch (error) {

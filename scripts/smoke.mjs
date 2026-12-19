@@ -37,18 +37,24 @@ for (const framework of ["vinext", "tanstack-start"]) {
 }
 
 for (const template of ["game-2d", "game-3d"]) {
-  const directory = resolve(runDirectory, template);
-  const packageManager = template === "game-2d" ? "npm" : "bun";
-  await scaffold({
-    directory,
-    template,
-    packageManager,
-    offline: process.argv.includes("--offline"),
-  });
-  for (const script of process.argv.includes("--security-only")
-    ? ["audit"]
-    : ["check", "deploy:check"]) {
-    const result = spawnSync(packageManager, ["run", script], { cwd: directory, stdio: "inherit" });
-    if (result.status !== 0) throw new Error(template + " " + script + " failed");
+  for (const blank of [false, true]) {
+    const directory = resolve(runDirectory, template + (blank ? "-blank" : ""));
+    const packageManager = template === "game-2d" ? "npm" : "bun";
+    await scaffold({
+      directory,
+      template,
+      blank,
+      packageManager,
+      offline: process.argv.includes("--offline"),
+    });
+    for (const script of process.argv.includes("--security-only")
+      ? ["audit"]
+      : ["check", "deploy:check"]) {
+      const result = spawnSync(packageManager, ["run", script], {
+        cwd: directory,
+        stdio: "inherit",
+      });
+      if (result.status !== 0) throw new Error(template + " " + script + " failed");
+    }
   }
 }

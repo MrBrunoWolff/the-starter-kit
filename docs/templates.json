@@ -1,6 +1,8 @@
 {
   "schemaVersion": 1,
-  "engines": { "node": "^24.22.0 || ^26.12.0" },
+  "engines": {
+    "node": "^24.22.0 || ^26.12.0"
+  },
   "usage": "Append one recipe\u2019s args to npx --yes the-starter-kit@latest my-project --yes --package-manager npm. Run verify scripts inside the generated project with npm run.",
   "templates": [
     {
@@ -41,7 +43,8 @@
       "hosting": "Cloudflare Workers Static Assets",
       "args": ["--template", "game-2d"],
       "edit": ["src/game.ts", "src/render.ts", "src/main.ts"],
-      "verify": ["check", "deploy:check"]
+      "verify": ["check", "deploy:check"],
+      "example": true
     },
     {
       "mode": "game",
@@ -49,7 +52,26 @@
       "hosting": "Cloudflare Workers Static Assets",
       "args": ["--template", "game-3d"],
       "edit": ["src/game.ts", "src/render.ts", "src/main.ts"],
-      "verify": ["check", "deploy:check"]
+      "verify": ["check", "deploy:check"],
+      "example": true
+    },
+    {
+      "mode": "game",
+      "stack": ["TypeScript", "Vite", "Canvas 2D"],
+      "hosting": "Cloudflare Workers Static Assets",
+      "args": ["--template", "game-2d", "--blank"],
+      "edit": ["src/game.ts", "src/render.ts", "src/main.ts"],
+      "verify": ["check", "deploy:check"],
+      "example": false
+    },
+    {
+      "mode": "game",
+      "stack": ["TypeScript", "Vite", "Three.js (WebGL 2)"],
+      "hosting": "Cloudflare Workers Static Assets",
+      "args": ["--template", "game-3d", "--blank"],
+      "edit": ["src/game.ts", "src/render.ts", "src/main.ts"],
+      "verify": ["check", "deploy:check"],
+      "example": false
     }
   ]
 }

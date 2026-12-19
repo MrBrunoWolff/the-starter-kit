@@ -8,7 +8,10 @@ Read the user's goal first. If a bare link is the only context, ask what they wa
 
 - Site, dashboard, directory or form — use web mode. Choose vinext by default or TanStack Start for its file router. Include navigation for multiple pages.
 - Sprites, puzzles or a flat playing field — use game-2d.
+- For 2D gameplay with lit 3D scenery, use game-3d with --blank and follow CAMERA.md for an orthographic view.
 - A world with depth, lighting or a moving camera — use game-3d. Check WebGL 2 on the target device.
+
+For a new game with its own rules, append `--blank` to either game recipe. Keep the demo when the user wants a playable example. Blank projects retain the optional server and voice setup in MULTIPLAYER.md.
 
 Use Node.js 24.22+ (24.x) or 26.12+ (26.x). Discover exact options without writing files.
 

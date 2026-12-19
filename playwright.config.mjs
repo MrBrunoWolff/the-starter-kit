@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 const fixtures = process.env.STARTER_SMOKE_FIXTURES;
 if (!fixtures && (!process.env.STARTER_VINEXT_FIXTURE || !process.env.STARTER_TANSTACK_FIXTURE)) {
   throw new Error(
-    "Run test:smoke, then STARTER_SMOKE_FIXTURES=<printed directory> bun run test:e2e.",
+    "Run STARTER_KEEP_FIXTURES=1 npm run test:smoke, then STARTER_SMOKE_FIXTURES=<printed directory> bun run test:e2e.",
   );
 }
 export default defineConfig({

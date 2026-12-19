@@ -1,6 +1,6 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -14,6 +14,7 @@ const exempt = {
 };
 async function audit(report, status = 1) {
   const directory = await mkdtemp(join(tmpdir(), "starter-audit-"));
+  after(() => rm(directory, { recursive: true, force: true }));
   await writeFile(join(directory, "report.json"), JSON.stringify(report));
   await writeFile(
     join(directory, "npm"),

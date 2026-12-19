@@ -1,6 +1,6 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile, readdir } from "node:fs/promises";
+import { mkdtemp, rm, readFile, writeFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -8,7 +8,11 @@ import { scaffold } from "../lib/scaffold.mjs";
 import { resolveDependencies, testedCompatibilityDate } from "../lib/dependencies.mjs";
 
 const cli = new URL("../bin/the-starter-kit.mjs", import.meta.url);
-const fixture = async () => join(await mkdtemp(join(tmpdir(), "starter-kit-")), "my-app");
+async function fixture() {
+  const directory = await mkdtemp(join(tmpdir(), "starter-kit-"));
+  after(() => rm(directory, { recursive: true, force: true }));
+  return join(directory, "my-app");
+}
 const options = {
   framework: "vinext",
   navigation: true,

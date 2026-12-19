@@ -52,12 +52,15 @@ for (const packageManager of ["bun", "npm"]) {
           new URL("../scripts/check-ci.mjs", import.meta.url),
           join(directory, "scripts/check-ci.mjs"),
         );
+        await copyFile(
+          new URL("../scripts/fixtures.mjs", import.meta.url),
+          join(directory, "scripts/fixtures.mjs"),
+        );
         const driver = join(directory, "driver.cjs");
         await writeFile(
           driver,
           `const fs = require('node:fs');
-const path = require('node:path');
-const os = require('node:os');
+const smoke = process.argv[1].endsWith('build-fixtures.mjs');
 const args = process.argv.slice(2);
 const call = {
   args,
@@ -66,14 +69,19 @@ const call = {
   vinext: process.env.STARTER_VINEXT_FIXTURE,
   tanstack: process.env.STARTER_TANSTACK_FIXTURE,
 };
-if (args.includes('test:smoke')) {
-  call.owned = fs.mkdtempSync(path.join(os.tmpdir(), 'starter-smoke-'));
-  fs.writeFileSync(process.env.STARTER_SMOKE_FIXTURES_OUTPUT, call.owned);
+if (smoke) {
+  call.owned = args[0];
+  fs.writeFileSync(call.owned + '/ready', 'ok');
 }
+if (args.includes('test:e2e')) fs.accessSync(call.fixtures + '/ready');
 fs.appendFileSync(process.env.CI_TEST_CALLS, JSON.stringify(call) + '\\n');
-if (args.includes('test:smoke') && process.env.CI_TEST_FAILURE === 'smoke') process.exit(29);
+if (smoke && process.env.CI_TEST_FAILURE === 'smoke') process.exit(29);
 if (args.includes('test:e2e') && process.env.CI_TEST_FAILURE === 'browser') process.exit(23);
 `,
+        );
+        await writeFile(
+          join(directory, "scripts/build-fixtures.mjs"),
+          `import ${JSON.stringify(driver)};`,
         );
         for (const command of ["bun", "npm"]) {
           await writeFile(
@@ -127,4 +135,55 @@ if (args.includes('test:e2e') && process.env.CI_TEST_FAILURE === 'browser') proc
       }
     });
   }
+}
+
+for (const mode of ["success", "failure", "keep", "interrupt"]) {
+  test(`standalone smoke fixtures: ${mode}`, async (t) => {
+    const directory = await mkdtemp(join(tmpdir(), "smoke-owner-test-"));
+    t.after(() => rm(directory, { recursive: true, force: true }));
+    await mkdir(join(directory, "scripts"));
+    for (const file of ["fixtures.mjs", "smoke.mjs"])
+      await copyFile(
+        new URL(`../scripts/${file}`, import.meta.url),
+        join(directory, "scripts", file),
+      );
+    await writeFile(
+      join(directory, "scripts/build-fixtures.mjs"),
+      `
+      import { writeFileSync } from "node:fs";
+      import { tmpdir } from "node:os";
+      writeFileSync(tmpdir() + "/ready", "ok");
+      if (process.argv.includes("--failure")) process.exit(7);
+      if (process.argv.includes("--interrupt")) {
+        process.kill(process.ppid, "SIGTERM");
+        setTimeout(() => process.exit(8), 5000);
+      }
+    `,
+    );
+    const result = spawnSync(
+      process.execPath,
+      [join(directory, "scripts/smoke.mjs"), `--${mode}`],
+      {
+        encoding: "utf8",
+        timeout: 10000,
+        env: {
+          ...process.env,
+          TMPDIR: directory,
+          TEMP: directory,
+          TMP: directory,
+          STARTER_KEEP_FIXTURES: mode === "keep" ? "1" : "0",
+        },
+      },
+    );
+    const fixture = result.stdout.match(/Smoke fixtures: (.+)/)?.[1];
+    assert.ok(fixture, result.stderr);
+    await assert.rejects(access(join(directory, "ready")), { code: "ENOENT" });
+    assert.equal(
+      result.status,
+      mode === "success" || mode === "keep" ? 0 : mode === "interrupt" ? 143 : 7,
+      result.stderr,
+    );
+    if (mode === "keep") await access(join(fixture, "ready"));
+    else await assert.rejects(access(fixture), { code: "ENOENT" });
+  });
 }

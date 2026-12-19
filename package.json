@@ -1,13 +1,15 @@
 {
   "name": "the-starter-kit",
-  "version": "0.1.7",
-  "description": "The Wolff fleet starter: vinext or TanStack Start, one design, Cloudflare Workers, and quality tools.",
+  "version": "0.2.0",
+  "description": "Scaffold vinext and TanStack Start apps or Canvas and Three.js browser games with Cloudflare deployment.",
   "keywords": [
     "bun",
     "cloudflare",
     "scaffold",
     "tanstack-start",
+    "three",
     "vinext",
+    "web-game",
     "workers"
   ],
   "homepage": "https://github.com/MrBrunoWolff/the-starter-kit#readme",

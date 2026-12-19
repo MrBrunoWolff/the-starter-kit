@@ -7,6 +7,7 @@ import { scaffold } from "../lib/scaffold.mjs";
 
 const help = `the-starter-kit [directory] [options]
 
+  --template game-2d|game-3d        Create a standalone Vite game
   --framework vinext|tanstack-start
   --navigation / --no-navigation    Include Home, Labs, About + animated navigation
   --package-manager bun|npm         Defaults to Bun when installed
@@ -23,6 +24,7 @@ try {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
+      template: { type: "string" },
       framework: { type: "string" },
       navigation: { type: "boolean" },
       "no-navigation": { type: "boolean" },
@@ -40,6 +42,9 @@ try {
     if (positionals.length > 1) throw new Error("Pass only one destination directory.");
     if (values.navigation && values["no-navigation"])
       throw new Error("Choose one navigation flag.");
+    const game = values.template !== undefined;
+    if (game && (values.framework !== undefined || values.navigation || values["no-navigation"]))
+      throw new Error("Game templates cannot use framework or navigation flags.");
     let directory = positionals[0];
     let framework = values.framework;
     let navigation = values["no-navigation"] ? false : values.navigation;
@@ -54,7 +59,7 @@ try {
       const rl = createInterface({ input: stdin, output: stdout });
       try {
         directory ??= (await rl.question("Project directory (my-app): ")).trim() || "my-app";
-        if (!framework) {
+        if (!game && !framework) {
           const answer = (await rl.question("Framework: 1) vinext  2) TanStack Start (1): "))
             .trim()
             .toLowerCase();
@@ -64,7 +69,7 @@ try {
               ? answer
               : "vinext";
         }
-        if (navigation === undefined) {
+        if (!game && navigation === undefined) {
           const answer = (
             await rl.question(
               "Add sample navigation with page transitions and mobile bottom bar? (Y/n): ",
@@ -84,7 +89,7 @@ try {
       } finally {
         rl.close();
       }
-    } else if (!values.yes && (!directory || !framework || navigation === undefined)) {
+    } else if (!values.yes && (!directory || (!game && (!framework || navigation === undefined)))) {
       throw new Error(
         "Non-interactive usage requires directory, --framework, and a navigation flag (or --yes).",
       );
@@ -95,6 +100,7 @@ try {
     packageManager ??= defaultManager;
     const result = await scaffold({
       directory,
+      template: values.template,
       framework,
       navigation,
       packageManager,
@@ -104,7 +110,7 @@ try {
         values["release-age"] === undefined ? 259200 : Number(values["release-age"]),
     });
     stdout.write(
-      `\nCreated ${result.name} (${framework}) in ${result.directory}\n\n  cd ${JSON.stringify(directory)}\n  ${packageManager} ${result.installed ? "run dev" : "install"}\n\nQuality: ${packageManager} run check\nHealth: ${packageManager} run doctor\nDeploy: ${packageManager} run deploy\n`,
+      `\nCreated ${result.name} (${values.template ?? framework}) in ${result.directory}\n\n  cd ${JSON.stringify(directory)}\n  ${packageManager} ${result.installed ? "run dev" : "install"}\n\nQuality: ${packageManager} run check\n${game ? "" : "Health: " + packageManager + " run doctor\n"}Deploy: ${packageManager} run deploy\n`,
     );
   }
 } catch (error) {

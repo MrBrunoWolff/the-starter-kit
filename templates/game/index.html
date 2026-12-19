@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glow Run</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <main>
+    <header>
+      <h1>Glow Run</h1>
+      <strong id="stats"></strong>
+    </header>
+    <canvas aria-label="Move the blue runner into the golden targets"></canvas>
+    <p id="guide"></p>
+    <footer>
+      <button id="reset">Restart</button><button id="pause">Pause</button
+      ><button hidden id="voice">Enable mic</button><span id="status" role="status">Solo</span>
+    </footer>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</html>

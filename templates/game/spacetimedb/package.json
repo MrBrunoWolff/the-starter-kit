@@ -1,0 +1,10 @@
+{
+  "name": "game-room",
+  "private": true,
+  "dependencies": {
+    "spacetimedb": "2.7.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -214,3 +214,59 @@ test("CLI works through Node with flags and exits nonzero for ambiguous unattend
   );
   assert.equal(spawnSync(process.execPath, [cli.pathname], { encoding: "utf8" }).status, 1);
 });
+
+for (const template of ["game-2d", "game-3d"]) {
+  test(template + " CLI creates a standalone playable template", async () => {
+    const directory = await fixture();
+    const result = spawnSync(
+      process.execPath,
+      [
+        cli.pathname,
+        directory,
+        "--template",
+        template,
+        "--offline",
+        "--no-install",
+        "--package-manager",
+        "npm",
+      ],
+      { encoding: "utf8" },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    const pkg = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
+    assert.equal(Boolean(pkg.dependencies.three), template === "game-3d");
+    assert.ok(pkg.dependencies.spacetimedb);
+    assert.ok(!pkg.dependencies.react);
+    for (const file of [
+      ".env.example",
+      ".gitignore",
+      "src/render.ts",
+      "src/bindings/index.ts",
+      "spacetimedb/src/index.ts",
+      ".agents/skills/web-game/SKILL.md",
+      ".claude/skills/web-game/SKILL.md",
+    ])
+      await readFile(join(directory, file));
+    const tests = spawnSync(
+      process.execPath,
+      ["--experimental-strip-types", "--test", "test/game.test.mjs"],
+      { cwd: directory, encoding: "utf8" },
+    );
+    assert.equal(tests.status, 0, tests.stdout + tests.stderr);
+  });
+}
+test("reject unsafe template paths and incompatible flags", async () => {
+  for (const args of [
+    ["--template", "../common"],
+    ["--template", "game-2d", "--navigation"],
+  ]) {
+    const result = spawnSync(process.execPath, [
+      cli.pathname,
+      await fixture(),
+      ...args,
+      "--offline",
+      "--no-install",
+    ]);
+    assert.equal(result.status, 1);
+  }
+});

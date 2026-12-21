@@ -3,10 +3,10 @@ import { test } from "node:test";
 import * as rootPolicy from "../.github/scripts/check-dependency-releases.mjs";
 import * as templatePolicy from "../templates/common/.github/scripts/check-dependency-releases.mjs";
 
-for (const [label, policy] of [
+for (const [label, policy] of /** @type {const} */ ([
   ["root", rootPolicy],
   ["generated", templatePolicy],
-]) {
+])) {
   const graph = (...versions) => ({
     declarations: new Map(),
     resolutions: new Map(

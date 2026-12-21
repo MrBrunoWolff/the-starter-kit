@@ -99,7 +99,7 @@ export const Navigation = () => {
     let cancelled = false;
     // Webfonts load with `display: swap`, so the first measurement can land on
     // fallback metrics.
-    document.fonts?.ready.then(() => {
+    void document.fonts?.ready.then(() => {
       if (!cancelled) measure();
     });
 

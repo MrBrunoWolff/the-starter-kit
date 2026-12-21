@@ -310,6 +310,27 @@ test("agents can discover and generate all eight starters without a prompt", asy
     assert.equal(run.status, 0, run.stderr);
     const pkg = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
     assert.deepEqual(pkg.engines, engines);
+    assert.ok(pkg.devDependencies.typescript);
+    if (recipe.mode !== "game") {
+      assert.ok(pkg.devDependencies.oxlint && pkg.devDependencies.oxfmt);
+      assert.equal(pkg.scripts["typecheck:only"], "tsc --noEmit");
+    }
+    const workflows = join(directory, ".github/workflows");
+    assert.deepEqual((await readdir(workflows)).sort(), ["ci.yml", "workflow-security.yml"]);
+    for (const file of await readdir(workflows)) {
+      const yaml = await readFile(join(workflows, file), "utf8");
+      assert.match(yaml, /^on:\n  pull_request:\n\n?permissions:/m);
+    }
+    const ci = await readFile(join(workflows, "ci.yml"), "utf8");
+    assert.ok(ci.includes("node .github/scripts/check-dependency-releases.mjs"));
+    await readFile(join(directory, ".github/scripts/check-dependency-releases.mjs"));
+    if (recipe.mode === "game") {
+      assert.ok(ci.includes("run: npm run check:ci"));
+      assert.ok(ci.includes("run: npm run audit"));
+    } else {
+      assert.ok(ci.includes("run: node scripts/quality.mjs code"));
+      assert.ok(ci.includes("run: node scripts/quality.mjs security"));
+    }
     if (recipe.mode === "game") {
       const server = JSON.parse(
         await readFile(join(directory, "spacetimedb/package.json"), "utf8"),
@@ -369,3 +390,29 @@ test("stable Cloudflare tags work without beta and preserve Wrangler's v1 plugin
   assert.equal(vinext.devDependencies.cf, "2.2.0");
   assert.equal(tanstack.devDependencies["@cloudflare/vite-plugin"], "1.72.3");
 });
+
+for (const variant of ["vinext", "tanstack-start", "game-2d", "game-3d"]) {
+  test(`${variant} uses Bun 1.5 checks without standalone tooling`, async () => {
+    const directory = await fixture();
+    const game = variant.startsWith("game-");
+    await scaffold({
+      directory,
+      install: false,
+      offline: true,
+      packageManager: "bun",
+      ...(game ? { template: variant } : { framework: variant, navigation: true }),
+    });
+    const pkg = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
+    for (const dep of ["oxlint", "oxfmt", "typescript"]) {
+      assert.ok(!(dep in pkg.devDependencies));
+    }
+    assert.equal(pkg.packageManager, "bun@1.5.0");
+    assert.match(pkg.scripts.lint, /^bun lint --no-script --type-aware --deny-warnings/);
+    assert.match(pkg.scripts["format:check"], /^bun fmt --no-script --check/);
+    assert.equal(pkg.scripts[game ? "typecheck" : "typecheck:only"], "bun check --no-script");
+    if (game) assert.equal(pkg.scripts.test, "bun test ./test/");
+    for (const config of [".oxlintrc.json", ".oxfmtrc.json"]) {
+      JSON.parse(await readFile(join(directory, config), "utf8"));
+    }
+  });
+}

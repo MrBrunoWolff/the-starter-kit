@@ -6,13 +6,20 @@
 
 - React, strict TypeScript, Tailwind CSS, local Space Grotesk fonts, light/dark/system themes.
 - Cloudflare Vite integration, runtime configuration, type generation, deployment and dry-run scripts.
-- Oxlint, Oxfmt, Knip, React Doctor, dependency auditing, and GitHub Actions checks.
+- Type checking, linting, formatting, Knip, React Doctor, dependency auditing, and GitHub Actions checks.
 - Modern web guidance, accessibility/design guidance, React composition, Cloudflare, quality, web performance, Lighthouse, and PWA skills for Codex and Claude.
 - Chrome DevTools MCP configuration for Codex, Claude, and VS Code. Restart your agent and verify the connection after generation; configuration alone does not connect this running session.
 - PWA manifest, ordinary and maskable icons, Apple touch icon, production-only service worker, and an offline page. The worker caches only public fallback assets, never API responses or page HTML.
 - Three-run mobile and desktop Lighthouse scripts enforcing 100 in Performance, Accessibility, Best Practices, and SEO. Reports remain local under `lighthouse/`.
 
 No Cloudflare account, secrets, resource bindings, deployment, or npm publication is performed by generation. Add your bindings to `cloudflare.config.ts` (vinext) or `wrangler.jsonc` (TanStack), authenticate with the appropriate CLI, and run `deploy:check` before deploying.
+
+Use Bun 1.5 or newer for kit maintenance. Keep the generator and its CLI tests runnable under Node.
+Bun projects use the built-in type checker, type-aware linter and formatter. Preserve the
+Oxlint and Oxfmt configuration files because they select compatible rule and formatting defaults.
+The explicit `--no-script` flag keeps the native commands separate from package scripts.
+The npm path retains TypeScript, Oxlint and Oxfmt for web projects and TypeScript for games.
+Bun game projects use `bun test` and npm game projects use the Node test runner.
 
 ## Dependency policy
 
@@ -38,6 +45,14 @@ Run `npm run check:ci` before every commit or push. GitHub Actions uses this exa
 Standalone `npm run test:smoke` removes its temporary builds on success, failure or interruption. For a manual browser run, use `STARTER_KEEP_FIXTURES=1 npm run test:smoke` and remove the printed directory after debugging. Use `npm run check:fixtures` to build, test in Chromium and clean up automatically. Browser checks use the fresh temporary production builds on ports 4411/4412. Set `STARTER_SMOKE_FIXTURES` to the directory printed by the smoke suite; individual fixture paths can also be selected with `STARTER_VINEXT_FIXTURE` and `STARTER_TANSTACK_FIXTURE`. They verify navigation, themes, reduced motion, modified clicks, offline fallback, and identical screenshots across frameworks at mobile/desktop widths and both themes.
 
 Lighthouse measures production previews or deployed URLs. Vite/workerd preview responses are uncompressed, unlike Cloudflare's production edge. `scripts/compressed-preview.mjs` provides an explicitly labeled local gzip simulation for comparison; it does not prove deployed performance. See [validation notes](../docs/validation.md) for recorded measurements and their limits. Do not change throttling, suppress audits, or call a simulation a deployed result to satisfy the score budget.
+
+## Generated project CI
+
+All web and game templates include two GitHub Actions workflows. Both run only on pull requests.
+Quality checks dependency releases, runs the project checks and audits dependencies.
+Workflow security scans the Actions configuration with Zizmor. Commit the generated lockfile
+so the selected package manager can reproduce the install. For direct pushes, run the checks
+locally first. Generated projects have no scheduled, manual or push triggers.
 
 ## Releases
 

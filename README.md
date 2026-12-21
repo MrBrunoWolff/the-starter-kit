@@ -176,7 +176,13 @@ Contributing to the kit itself? `bin/` handles flags and prompts. `lib/` resolve
 
 ## Check your project
 
-Run these inside the generated folder. Bun users can substitute `bun run` for `npm run`.
+Run these inside the generated folder with the package manager you chose. For Bun projects,
+use Bun 1.5 or newer and substitute `bun run` for `npm run`. Bun projects use built-in type
+checking, type-aware linting and formatting, including for games. npm projects work without
+a local Bun installation.
+
+Commit the lockfile. Generated GitHub Actions run on pull requests only. Run `check:ci`
+locally before pushing directly to your default branch. For games, also run `audit`.
 
 | Command                | Web app                                                              | Game                                       |
 | ---------------------- | -------------------------------------------------------------------- | ------------------------------------------ |

@@ -7,6 +7,7 @@ for (const [framework, port] of [
   const PREFIX = framework;
   const START_URL = `http://localhost:${port}/page-2`;
   const SOURCE_HEADING = "Page 2";
+  /** @type {[number, string, string][]} */
   const DIRECTIONS = [
     [-1, "left", "Page 3"],
     [1, "right", "Page 1"],

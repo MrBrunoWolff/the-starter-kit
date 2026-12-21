@@ -12,8 +12,8 @@
       "source": "cloudflare/vinext",
       "sourceType": "github",
       "skillPath": ".agents/skills/migrate-to-vinext/SKILL.md",
-      "computedHash": "da90c0473a35140cadcff76a471c1aa6b9e57f973b4cd751079f719e0723eca7",
-      "commit": "301d24474339d8da85b654899cacd3c006da11db"
+      "computedHash": "d887903821250e4bde1d4aca869c9c549fa9148384997e3f2f831be1a14c5eb5",
+      "commit": "b1088c3c4568ae64f38ab472a15392e13b90591b"
     },
     "modern-web-guidance": {
       "source": "GoogleChrome/modern-web-guidance",
@@ -26,8 +26,8 @@
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github",
       "skillPath": "skills/security-audit/SKILL.md",
-      "computedHash": "df0d54d306c357ffbca083c3a88f8344086636c4a3affedb40eddabea4bd2aac",
-      "commit": "8304034de403082b389a20eeef0e19ad4bc2078c"
+      "computedHash": "df23e2827245d1e3128c698319ab88fbda0837053ba5d91ef08df8e4bb3211f7",
+      "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
     },
     "web-design-guidelines": {
       "source": "vercel-labs/agent-skills",

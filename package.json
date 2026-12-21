@@ -52,10 +52,10 @@
     "check:security": "node scripts/quality.mjs security"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
-    "lighthouse": "^13.8.0",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0"
+    "@playwright/test": "^1.66.1",
+    "lighthouse": "^13.9.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0"
   },
   "overrides": {
     "ajv": {

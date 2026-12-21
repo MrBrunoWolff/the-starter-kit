@@ -45,13 +45,19 @@ for (const framework of ["vinext", "tanstack-start"]) {
         pkg.scripts.deploy.includes(framework === "vinext" ? "cf deploy" : "wrangler deploy"),
       );
       assert.equal((await readdir(join(directory, ".agents/skills"))).length, 10);
-      for (const file of ["create-fixture.sh", "LICENSE"]) {
-        const path = join("examples", "sparse-checkout", file);
-        assert.deepEqual(
-          await readFile(join(directory, ".agents", path)),
-          await readFile(join(directory, ".claude", path)),
-        );
+      const fixturePath = "examples/sparse-checkout/create-fixture.sh";
+      const bundled = join("skills/security-audit", fixturePath);
+      assert.deepEqual(
+        await readFile(join(directory, ".agents", bundled)),
+        await readFile(join(directory, ".claude", bundled)),
+      );
+      for (const agent of [".agents", ".claude"]) {
+        await assert.rejects(readFile(join(directory, agent, fixturePath)), { code: "ENOENT" });
       }
+      assert.match(
+        await readFile(join(directory, "licenses/security-audit.txt"), "utf8"),
+        /Cloudflare/,
+      );
       const auditSkill = ".agents/skills/security-audit/SKILL.md";
       assert.equal(
         await readFile(join(directory, auditSkill), "utf8"),

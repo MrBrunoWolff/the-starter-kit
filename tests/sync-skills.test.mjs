@@ -39,26 +39,28 @@ test("default sync repairs mirrors and provenance while preserving root-only ski
   assert.deepEqual(syncSkillDefaults(root), [".claude/skills/example"]);
 });
 
-test("sync detects and repairs missing or stale security-audit fixtures", (t) => {
+test("sync repairs bundled fixtures and keeps one project license", (t) => {
   const root = mkdtempSync(join(tmpdir(), "starter-audit-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const template = join(root, "templates/common/.agents");
-  const skill = join(template, "skills/security-audit");
-  const example = "examples/sparse-checkout";
-  mkdirSync(skill, { recursive: true });
-  mkdirSync(join(template, example), { recursive: true });
-  writeFileSync(join(skill, "SKILL.md"), "Audit");
-  writeFileSync(join(template, "../skills-lock.json"), '{"skills":{"security-audit":{}}}');
-  writeFileSync(join(template, example, "create-fixture.sh"), "fixture");
-  writeFileSync(join(template, example, "LICENSE"), "license");
+  const template = join(root, "templates/common");
+  const skill = "skills/security-audit";
+  const script = "examples/sparse-checkout/create-fixture.sh";
+  const license = "licenses/security-audit.txt";
+  mkdirSync(join(template, ".agents", skill, "examples/sparse-checkout"), { recursive: true });
+  mkdirSync(join(template, "licenses"));
+  writeFileSync(join(template, ".agents", skill, "SKILL.md"), "Audit");
+  writeFileSync(join(template, "skills-lock.json"), '{"skills":{"security-audit":{}}}');
+  writeFileSync(join(template, ".agents", skill, script), "fixture");
+  writeFileSync(join(template, license), "license");
   syncSkillDefaults(root, { check: false });
-  const script = join(".agents", example, "create-fixture.sh");
-  const license = join(".claude", example, "LICENSE");
-  rmSync(join(root, script));
+  rmSync(join(root, ".agents", skill, script));
   writeFileSync(join(root, license), "stale");
-  assert.deepEqual(syncSkillDefaults(root), [script, license]);
+  assert.deepEqual(syncSkillDefaults(root), [license, join(".agents", skill)]);
   syncSkillDefaults(root, { check: false });
   assert.deepEqual(syncSkillDefaults(root), []);
-  assert.equal(readFileSync(join(root, script), "utf8"), "fixture");
+  for (const agent of [".agents", ".claude"]) {
+    assert.equal(readFileSync(join(root, agent, skill, script), "utf8"), "fixture");
+    assert.throws(() => readFileSync(join(root, agent, script)), { code: "ENOENT" });
+  }
   assert.equal(readFileSync(join(root, license), "utf8"), "license");
 });

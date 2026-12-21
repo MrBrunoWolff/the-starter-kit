@@ -48,20 +48,15 @@ export function syncSkillDefaults(root, { check = true } = {}) {
   const desiredLock = JSON.parse(readFileSync(join(template, "skills-lock.json"), "utf8"));
   if (Object.keys(desiredLock.skills).some((name) => !names.includes(name)))
     throw new Error("Template lock contains a skill without a bundle.");
-  // The publisher's tests resolve this sibling of skills/ from their own directory.
   if (names.includes("security-audit")) {
-    for (const file of ["create-fixture.sh", "LICENSE"]) {
-      const path = join("examples", "sparse-checkout", file);
-      const source = join(template, ".agents", path);
-      const expected = readFileSync(source);
-      for (const agent of [".agents", ".claude"]) {
-        const destination = join(root, agent, path);
-        if (existsSync(destination) && readFileSync(destination).equals(expected)) continue;
-        changes.push(join(agent, path));
-        if (!check) {
-          mkdirSync(dirname(destination), { recursive: true });
-          cpSync(source, destination);
-        }
+    const notice = "licenses/security-audit.txt";
+    const source = join(template, notice);
+    const destination = join(root, notice);
+    if (!existsSync(destination) || !readFileSync(destination).equals(readFileSync(source))) {
+      changes.push(notice);
+      if (!check) {
+        mkdirSync(dirname(destination), { recursive: true });
+        cpSync(source, destination);
       }
     }
   }

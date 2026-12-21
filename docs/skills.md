@@ -22,10 +22,10 @@ Their provenance is the template in this repository. Keep project-specific UI
 rules in the generated `AGENTS.md` rather than forking generic upstream skills.
 The kit's root also retains its separate `migrate-to-vinext` workflow.
 
-The security-audit tests also use `examples/sparse-checkout/create-fixture.sh`
-outside the published skill directory. Keep that file and the upstream root
-`LICENSE` in `templates/common/.agents/examples/sparse-checkout/` at the
-security-audit commit in the template lock. Sync copies both to each agent.
+The security-audit skill includes its sparse checkout fixture under
+`skills/security-audit/examples/sparse-checkout/` in each agent directory.
+Keep the upstream MIT notice in `templates/common/licenses/security-audit.txt`
+at the revision in the template lock. Sync maintains one notice per project.
 
 After reviewing an upstream update, refresh the explicitly selected bundle and
 its lock in `templates/common`, then run these from the kit checkout:

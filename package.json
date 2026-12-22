@@ -1,6 +1,6 @@
 {
   "name": "the-starter-kit",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Scaffold vinext and TanStack Start apps or Canvas and Three.js browser games with Cloudflare deployment.",
   "keywords": [
     "bun",
@@ -63,6 +63,5 @@
   },
   "engines": {
     "node": "^24.22.0 || ^26.12.0"
-  },
-  "packageManager": "bun@1.5.0"
+  }
 }

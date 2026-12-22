@@ -172,7 +172,7 @@ my-game/
 
 ### Inside the generator
 
-Contributing to the kit itself? `bin/` handles flags and prompts. `lib/` resolves dependencies and assembles the project. Web apps use `templates/common` plus optional `templates/navigation`. Games combine `templates/game` with a demo or blank layer and the corresponding 2D or 3D renderer.
+Maintainers use Bun 1.5.0 for repository checks. You can run the published CLI and create npm projects with Node and npm alone. `bin/` handles flags and prompts. `lib/` resolves dependencies and assembles the project. Web apps use `templates/common` plus optional `templates/navigation`. Games combine `templates/game` with a demo or blank layer and the corresponding 2D or 3D renderer.
 
 ## Check your project
 

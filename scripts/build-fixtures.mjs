@@ -1,6 +1,19 @@
+import { readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { scaffold } from "../lib/scaffold.mjs";
+
+async function checkGameChunks(directory) {
+  const assets = resolve(directory, "dist/assets");
+  const chunks = (await readdir(assets)).filter((file) => file.endsWith(".js"));
+  if (!chunks.length) throw new Error(`No JavaScript chunks found in ${assets}`);
+  for (const file of chunks) {
+    const path = resolve(assets, file);
+    const { size } = await stat(path);
+    if (size > 500_000)
+      throw new Error(`${path} exceeds Vite's 500 kB warning threshold (${size} bytes)`);
+  }
+}
 
 const runDirectory = process.argv[2];
 for (const framework of ["vinext", "tanstack-start"]) {
@@ -47,6 +60,7 @@ for (const template of ["game-2d", "game-3d"]) {
         stdio: "inherit",
       });
       if (result.status !== 0) throw new Error(template + " " + script + " failed");
+      if (template === "game-3d" && script === "check") await checkGameChunks(directory);
     }
   }
 }

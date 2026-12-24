@@ -23,3 +23,5 @@ Where installed, lint must report zero warnings/errors and Knip must report zero
 (including stale configuration hints). React Doctor must complete its full scan, report no
 warnings/errors, and return 100/100 for every scanned project. An unavailable score fails
 rather than being reported as 100. Generated and vendored artifacts retain scoped exclusions.
+
+`npm run check` includes strict lint and Knip for the generator. Check both blank and demo games in 2D and 3D. Generated games use Bun lint with Bun and Oxlint with npm, plus Knip in both modes. Apply React Doctor to React templates only.

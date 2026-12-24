@@ -311,6 +311,8 @@ test("agents can discover and generate all eight starters without a prompt", asy
     const pkg = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
     assert.deepEqual(pkg.engines, engines);
     assert.ok(pkg.devDependencies.typescript);
+    assert.ok(pkg.devDependencies.knip && pkg.devDependencies.oxlint);
+    assert.match(pkg.scripts.check, /run lint .*run knip/);
     if (recipe.mode !== "game") {
       assert.ok(pkg.devDependencies.oxlint && pkg.devDependencies.oxfmt);
       assert.equal(pkg.scripts["typecheck:only"], "tsc --noEmit");
@@ -408,6 +410,8 @@ for (const variant of ["vinext", "tanstack-start", "game-2d", "game-3d"]) {
     }
     assert.equal(pkg.packageManager, "bun@1.5.0");
     assert.match(pkg.scripts.lint, /^bun lint --no-script --type-aware --deny-warnings/);
+    assert.ok(pkg.devDependencies.knip);
+    assert.match(pkg.scripts.check, /run lint .*run knip/);
     assert.match(pkg.scripts["format:check"], /^bun fmt --no-script --check/);
     assert.equal(pkg.scripts[game ? "typecheck" : "typecheck:only"], "bun check --no-script");
     if (game) assert.equal(pkg.scripts.test, "bun test ./test/");

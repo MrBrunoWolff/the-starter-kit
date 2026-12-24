@@ -9,7 +9,7 @@ Run `npm install` if you skipped installation, then `npm run dev`. Bun users can
 1. Add state to `createGame` and logic to `update` in `src/game.ts`. The fixed tick receives seconds. Test a rule in `test/game.test.mjs`.
 2. Add your first shape or mesh in `src/render.ts`. In 2D the context uses backing-store pixels. In 3D the default perspective camera looks down the negative Z axis from (0, 0, 5). Replace it freely.
 3. Wire controls in `src/main.ts`. The loop handles resizing and pixel density. Clear held input on blur and cancellation.
-4. Run `npm run check`, then `npm run preview`. Check resizing and background return. Commit the lockfile.
+4. Run `npm run check` (lint, Knip, tests and a typed build), then `npm run preview`. Check resizing and background return. Commit the lockfile.
 
 ## Multiplayer coordinates
 

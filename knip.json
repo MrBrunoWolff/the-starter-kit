@@ -1,0 +1,11 @@
+{
+  "playwright": false,
+  "entry": [
+    "playwright.config.mjs",
+    "e2e/*.mjs",
+    "scripts/build-fixtures.mjs",
+    "scripts/compressed-preview.mjs",
+    "templates/common/scripts/lighthouse.mjs"
+  ],
+  "project": ["{bin,lib,scripts,e2e,tests}/**/*.mjs", "*.config.mjs"]
+}

@@ -40,7 +40,7 @@
     "lint": "bun lint --no-script --type-aware bin lib tests scripts e2e --deny-warnings",
     "format": "bun fmt --no-script .",
     "format:check": "bun fmt --no-script --check .",
-    "check": "npm run lint && npm run format:check && npm test",
+    "check": "npm run lint && npm run knip && npm run format:check && npm test",
     "check:ci": "node scripts/quality.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "test:e2e": "playwright test",
@@ -49,10 +49,12 @@
     "audit:fixtures": "node scripts/check-ci.mjs security",
     "audit": "bun audit --audit-level=high",
     "check:code": "node scripts/quality.mjs code",
-    "check:security": "node scripts/quality.mjs security"
+    "check:security": "node scripts/quality.mjs security",
+    "knip": "knip --treat-config-hints-as-errors"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "knip": "6.57.0",
     "lighthouse": "^13.9.0"
   },
   "overrides": {

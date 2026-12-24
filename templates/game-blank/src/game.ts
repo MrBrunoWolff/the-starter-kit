@@ -4,7 +4,7 @@ export function createGame() {
   return { position: { x: 0, y: 0 }, others: new Map<string, Point>() };
 }
 export type Game = ReturnType<typeof createGame>;
-export function update(_game: Game, _seconds: number) {
+function update(_game: Game, _seconds: number) {
   // Advance your simulation here. Each tick is 1/60 second.
 }
 export function advance(game: Game, elapsed: number, tick = update) {

@@ -179,17 +179,18 @@ Maintainers use Bun 1.5.0 for repository checks. You can run the published CLI a
 Run these inside the generated folder with the package manager you chose. For Bun projects,
 use Bun 1.5 or newer and substitute `bun run` for `npm run`. Bun projects use built-in type
 checking, type-aware linting and formatting, including for games. npm projects work without
-a local Bun installation.
+a local Bun installation. All projects run Knip with configuration hints treated as errors.
+React apps also require a complete 100/100 React Doctor scan in `check:ci`.
 
 Commit the lockfile. Generated GitHub Actions run on pull requests only. Run `check:ci`
 locally before pushing directly to your default branch. For games, also run `audit`.
 
-| Command                | Web app                                                              | Game                                       |
-| ---------------------- | -------------------------------------------------------------------- | ------------------------------------------ |
-| `npm run dev`          | Start the app                                                        | Start the arena                            |
-| `npm run check`        | Generate types, lint, format-check, type-check and check unused code | Run simulation tests, type-check and build |
-| `npm run deploy:check` | Build and dry-run the Worker                                         | Build and dry-run the static assets        |
-| `npm run deploy`       | Publish to Cloudflare                                                | Publish the game frontend to Cloudflare    |
+| Command                | Web app                                                              | Game                                    |
+| ---------------------- | -------------------------------------------------------------------- | --------------------------------------- |
+| `npm run dev`          | Start the app                                                        | Start the arena                         |
+| `npm run check`        | Generate types, lint, format-check, type-check and check unused code | Run lint, Knip, tests and a typed build |
+| `npm run deploy:check` | Build and dry-run the Worker                                         | Build and dry-run the static assets     |
+| `npm run deploy`       | Publish to Cloudflare                                                | Publish the game frontend to Cloudflare |
 
 Before deploying, verify the target name, [bindings](https://developers.cloudflare.com/workers/runtime-apis/bindings/) and credentials. Keep [secrets](https://developers.cloudflare.com/workers/configuration/secrets/) out of client code. Web apps include a sample `/privacy/` page in `public/privacy/index.html`. Replace the operator, contact, providers, retention and data flows for your app. Games with voice need their own disclosures and moderation plan.
 

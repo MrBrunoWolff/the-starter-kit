@@ -208,7 +208,7 @@ the-starter-kit [directory] [options]
 | `--blank`                            | Game mode only. Start without the playable demo.                                                     |
 | `--package-manager npm\|bun`         | Prefer Bun when available unless specified.                                                          |
 | `--yes` / `-y`                       | Accept missing defaults without prompts. The first `--yes` after `npx` approves downloading the CLI. |
-| `--no-install`                       | Generate files only. Install dependencies inside the project later.                                  |
+| `--no-install`                       | Generate formatted files only. Install dependencies later, then run the checks.                      |
 | `--offline`                          | Use the tested version snapshot. Downloads can still occur during installation.                      |
 | `--release-age seconds`              | Set a minimum package age of at least 259200 seconds (three days).                                   |
 | `--list-templates`                   | Return JSON and exit.                                                                                |

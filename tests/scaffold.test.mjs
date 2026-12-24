@@ -282,7 +282,7 @@ test("reject unsafe template paths and incompatible flags", async () => {
   }
 });
 
-test("agents can discover and generate all eight starters without a prompt", async () => {
+test("--no-install generates check-ready files for all eight starters with npm and Bun", async () => {
   const result = spawnSync(process.execPath, [cli.pathname, "--list-templates"], {
     encoding: "utf8",
   });
@@ -292,22 +292,46 @@ test("agents can discover and generate all eight starters without a prompt", asy
   assert.deepEqual(engines, kit.engines);
   assert.equal(new Set(templates.map((t) => t.args.join(" "))).size, 8);
   for (const recipe of templates) {
-    const directory = await fixture();
-    const run = spawnSync(
-      process.execPath,
-      [
-        cli.pathname,
-        directory,
-        "--yes",
-        "--package-manager",
-        "npm",
-        "--offline",
-        "--no-install",
-        ...recipe.args,
-      ],
-      { encoding: "utf8" },
-    );
-    assert.equal(run.status, 0, run.stderr);
+    async function generate(manager) {
+      const directory = await fixture();
+      const run = spawnSync(
+        process.execPath,
+        [
+          cli.pathname,
+          directory,
+          "--yes",
+          "--package-manager",
+          manager,
+          "--offline",
+          "--no-install",
+          ...recipe.args,
+        ],
+        { encoding: "utf8" },
+      );
+      assert.equal(run.status, 0, run.stderr);
+      assert.ok(!(await readdir(directory)).includes("node_modules"));
+      // Check the emitted files before any install can rewrite them. Bun's
+      // bundled formatter can also check npm web apps without installing Oxfmt.
+      const game = recipe.mode === "game";
+      if (!game || manager === "bun") {
+        const check = spawnSync(
+          "bun",
+          ["fmt", "--no-script", "--check", ...(game ? ["src", "test"] : ["."])],
+          {
+            cwd: directory,
+            encoding: "utf8",
+          },
+        );
+        assert.equal(
+          check.status,
+          0,
+          `${manager} ${recipe.args.join(" ")}\n${check.stdout}${check.stderr}`,
+        );
+      }
+      return directory;
+    }
+    await generate("bun");
+    const directory = await generate("npm");
     const pkg = JSON.parse(await readFile(join(directory, "package.json"), "utf8"));
     assert.deepEqual(pkg.engines, engines);
     assert.ok(pkg.devDependencies.typescript);
